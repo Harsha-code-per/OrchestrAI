@@ -119,5 +119,10 @@ describe('the rest of the app', () => {
     expect((await app.request('/assets/app-abc.js')).headers.get('cache-control')).toContain(
       'immutable',
     );
+    // Every page path gets the same shell, so a reload or a shared link works; any other path is a 404.
+    for (const path of ['/plan', '/how-it-works', '/guide', '/faq', '/faq/']) {
+      expect(await (await app.request(path)).text()).toBe('<h1>hi</h1>');
+    }
+    expect((await app.request('/nowhere')).status).toBe(404);
   });
 });

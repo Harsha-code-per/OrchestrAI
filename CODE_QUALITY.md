@@ -24,9 +24,9 @@ How the code is kept readable, and the numbers measured on this repo at the time
 
 ## Measured
 
-- 72 source files (TypeScript and TSX), 3,879 lines, plus 929 lines of CSS.
-- 20 unit, component and HTTP test files with 116 test cases (124 test runs once the table-driven ones are expanded), and 1 end-to-end spec file (7 specs) run on two device profiles.
-- Coverage: 99.5% statements, 94.2% branches, 100% functions, 99.9% lines (thresholds in `vitest.config.ts`: 95/90/95/95).
+- 87 source files (TypeScript and TSX), 4,268 lines, plus 1,086 lines of CSS.
+- 21 unit, component and HTTP test files with 124 test cases (132 test runs once the table-driven ones are expanded), and 1 end-to-end spec file (12 specs) run on two device profiles.
+- Coverage: 99.4% statements, 93.7% branches, 100% functions, 99.7% lines (thresholds in `vitest.config.ts`: 95/90/95/95).
 - `npm audit --omit=dev`: 0 vulnerabilities.
 - `python3 cq-audit.py`: 0 findings.
 

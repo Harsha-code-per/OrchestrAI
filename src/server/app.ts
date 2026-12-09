@@ -2,6 +2,7 @@
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { compress } from 'hono/compress';
+import { pagePathOf } from '../shared/routes';
 import { IMMUTABLE_CACHE } from './config/limits';
 import { planningRoutes } from './features/planning/routes';
 import type { PlanService } from './features/planning/service';
@@ -27,7 +28,9 @@ export function createApp(service: PlanService, clientRoot?: string): Hono {
       await next();
       c.header('Cache-Control', IMMUTABLE_CACHE);
     });
-    app.use('*', serveStatic({ root: clientRoot }));
+    // Every page path gets the app shell; the client router draws the page.
+    const rewriteRequestPath = (path: string): string => (pagePathOf(path) ? '/index.html' : path);
+    app.use('*', serveStatic({ root: clientRoot, rewriteRequestPath }));
   }
 
   app.notFound((c) => c.json(errorBody('not_found', 'Not found.'), HTTP.notFound));

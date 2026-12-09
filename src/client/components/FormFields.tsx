@@ -1,4 +1,4 @@
-// The form's text-like inputs, described as data so one component renders every row and each gets the same label, hint and error wiring.
+// The form's text-like inputs, described as data so one component renders every field and each gets the same label, hint and error wiring.
 import {
   MAX_BUDGET_INR,
   MAX_GUESTS,
@@ -22,8 +22,13 @@ interface Spec {
 const inr = (amount: number): string => `₹${amount.toLocaleString('en-IN')}`;
 
 export const WHEN_FIELDS: readonly Spec[] = [
-  { name: 'date', label: 'Date', type: 'date' },
-  { name: 'startTime', label: 'Start time (optional)', type: 'time' },
+  { name: 'date', label: 'Date', type: 'date', hint: 'Today or a later day' },
+  {
+    name: 'startTime',
+    label: 'Start time (optional)',
+    type: 'time',
+    hint: 'Left empty, the usual start for the event',
+  },
 ];
 
 export const SCALE_FIELDS: readonly Spec[] = [
@@ -45,14 +50,14 @@ export const SCALE_FIELDS: readonly Spec[] = [
   },
 ];
 
-interface RowProps {
+interface FieldsProps {
   readonly specs: readonly Spec[];
   readonly form: RequestForm;
 }
 
-export function FieldRow({ specs, form }: RowProps): React.JSX.Element {
+export function Fields({ specs, form }: FieldsProps): React.JSX.Element {
   return (
-    <div className="row">
+    <>
       {specs.map((spec) => (
         <Field
           key={spec.name}
@@ -74,7 +79,7 @@ export function FieldRow({ specs, form }: RowProps): React.JSX.Element {
           />
         </Field>
       ))}
-    </div>
+    </>
   );
 }
 

@@ -21,6 +21,7 @@ async function serve(): Promise<void> {
 
 beforeEach(() => {
   localStorage.clear();
+  window.history.replaceState(null, '', '/');
 });
 
 afterEach(() => {
@@ -33,7 +34,7 @@ describe('the brief to plan flow', () => {
     await serve();
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Three agents');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Plan an event');
     expect(screen.getByRole('heading', { name: 'How the team works' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: BIRTHDAY }));

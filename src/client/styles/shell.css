@@ -1,0 +1,135 @@
+/* The app frame: a sidebar on wide screens that becomes a top bar on phones, and the page column beside it. */
+.shell {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.side {
+  background: var(--paper-deep);
+  border-bottom: 1px solid var(--line);
+  padding: 1rem clamp(1rem, 4vw, 1.5rem);
+  display: grid;
+  gap: 0.5rem;
+}
+
+.side__brand {
+  font: 800 1.6rem var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+  justify-self: start;
+}
+
+.side__tag {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.side__nav {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.side__nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.side__nav a:hover {
+  background: var(--line);
+}
+
+.side__nav a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.side__badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--workhorse);
+  color: #fff;
+}
+
+.side__foot {
+  display: none;
+}
+
+.main {
+  padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 4rem;
+  min-width: 0;
+}
+
+.page {
+  display: grid;
+  gap: 2rem;
+  max-width: 82rem;
+}
+
+.page__title {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.page__lead {
+  margin-top: 0.9rem;
+  max-width: 44rem;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 62rem) {
+  .shell {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    align-content: start;
+    grid-template-rows: auto auto auto 1fr;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+    padding: 1.75rem 1.25rem;
+  }
+
+  .side__nav {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    margin-top: 1.25rem;
+  }
+
+  .side__nav a {
+    border-radius: 12px;
+  }
+
+  .side__foot {
+    display: grid;
+    gap: 0.5rem;
+    align-self: end;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .side__foot a {
+    color: var(--ink);
+  }
+}

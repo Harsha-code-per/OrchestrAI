@@ -41,7 +41,7 @@ form ─► zod validation ─► orchestrator ─► Mastermind ─► Workhors
 ```
 
 - **API**: Hono on Node, one route `POST /api/plan` that streams each agent turn as server-sent events, and `GET /api/health`. The same service serves the built client.
-- **Landing sections**: under the planner, the page explains the product: the workflow from brief to plan, what you get, why three agents beat one (with a clearly labelled sample of the caught-and-fixed list), and a short FAQ.
+- **Pages**: a sidebar app with five pages: the **Planner** (the brief across the full width, with the team and its route underneath), **My plan** (the saved plan), **How it works** (the workflow, the agents and a sample of the caught-and-fixed list), **Budget guide** (the guideline numbers for every event type, read from the same catalogue the checks use, and the ground rules) and **Questions**. Every page has its own address; the server answers each with the same app shell, so a reload or a shared link works.
 - **Live war room**: the screen shows each agent speaking as it happens, then the plan with a verdict ("Checked and ready to use" or "Ready, with notes to read first"), the Caught-and-fixed ledger, risks, and exports.
 - **Exports**: copy as text, download a calendar file (`.ics`, with each schedule slot and each checklist due date), print. Ticked checklist items and the last plan are remembered in the browser only; nothing is stored on the server.
 - **Cache**: a repeated request is answered from memory (key: hash of the request plus today's date), so it costs no model calls.
@@ -73,7 +73,7 @@ form ─► zod validation ─► orchestrator ─► Mastermind ─► Workhors
 ```
 src/shared/     one contract: schemas (zod), limits, catalogue, dates. Imported by client and server.
 src/server/     config/ · lib/ · middleware/ · features/{agents,plan,planning}/ · app.ts · main.ts
-src/client/     components/ · hooks/ · lib/ · config/ · styles/
+src/client/     pages/ · components/ · hooks/ · lib/ · config/ · styles/
 tests/          mirrors src/: server, client, shared, support (fixtures)
 e2e/            Playwright with axe, on desktop and a Pixel 7
 docs/           DECISIONS.md and the criterion documents listed below

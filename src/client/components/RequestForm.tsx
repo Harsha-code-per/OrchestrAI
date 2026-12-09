@@ -5,7 +5,7 @@ import { EXAMPLES } from '../config/examples';
 import { useRequestForm } from '../hooks/useRequestForm';
 import { ErrorSummary } from './ErrorSummary';
 import { EventTypeChoice } from './EventTypeChoice';
-import { FieldRow, NotesField, SCALE_FIELDS, WHEN_FIELDS } from './FormFields';
+import { Fields, NotesField, SCALE_FIELDS, WHEN_FIELDS } from './FormFields';
 
 interface Props {
   readonly busy: boolean;
@@ -29,22 +29,27 @@ export function RequestForm({ busy, onSubmit }: Props): React.JSX.Element {
 
   return (
     <form className="form" onSubmit={handle} noValidate aria-labelledby="form-title">
-      <h2 id="form-title" className="form__title">
-        Brief the team
-      </h2>
-      <div className="examples" role="group" aria-label="Try an example">
-        {EXAMPLES.map((example) => (
-          <button
-            key={example.label}
-            type="button"
-            className="chip"
-            onClick={() => {
-              form.applyExample(example);
-            }}
-          >
-            {example.label}
-          </button>
-        ))}
+      <div className="form__head">
+        <h2 id="form-title" className="form__title">
+          Brief the team
+        </h2>
+        <div className="examples" role="group" aria-label="Try an example">
+          <span className="examples__label" aria-hidden="true">
+            Try an example:
+          </span>
+          {EXAMPLES.map((example) => (
+            <button
+              key={example.label}
+              type="button"
+              className="chip"
+              onClick={() => {
+                form.applyExample(example);
+              }}
+            >
+              {example.label}
+            </button>
+          ))}
+        </div>
       </div>
       {errorKey && <ErrorSummary ref={summary} errors={form.errors} />}
       <EventTypeChoice
@@ -54,12 +59,17 @@ export function RequestForm({ busy, onSubmit }: Props): React.JSX.Element {
           form.setField('eventType', type);
         }}
       />
-      <FieldRow specs={WHEN_FIELDS} form={form} />
-      <FieldRow specs={SCALE_FIELDS} form={form} />
+      <div className="form__grid">
+        <Fields specs={WHEN_FIELDS} form={form} />
+        <Fields specs={SCALE_FIELDS} form={form} />
+      </div>
       <NotesField form={form} />
-      <button type="submit" className="button" disabled={busy}>
-        {busy ? 'The team is working…' : 'Assemble the team'}
-      </button>
+      <div className="form__foot">
+        <p className="form__privacy">Your brief makes one plan and is not stored on our server.</p>
+        <button type="submit" className="button" disabled={busy}>
+          {busy ? 'The team is working…' : 'Assemble the team'}
+        </button>
+      </div>
     </form>
   );
 }

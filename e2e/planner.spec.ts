@@ -25,7 +25,7 @@ async function planBirthday(page: Page): Promise<void> {
 test('the idle screen is accessible and fits the screen', async ({ page }) => {
   const csp = await watchCsp(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Three agents');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Plan an event');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await noOverflow(page)).toBe(true);
   expect(await csp()).toEqual([]);
@@ -76,7 +76,7 @@ test('an empty form is refused in words, not sent @desktop', async ({ page }) =>
 test('the whole flow works from the keyboard @desktop', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to the planner' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Skip to the page' })).toBeFocused();
   await page.getByRole('radio', { name: 'Workshop' }).focus();
   await page.keyboard.press('Space');
   await expect(page.getByRole('radio', { name: 'Workshop' })).toBeChecked();
@@ -109,4 +109,36 @@ test('the server refuses a cross-site request and malformed input', async ({ req
   const health = await request.get('/api/health');
   expect(health.headers()['content-security-policy']).toContain("default-src 'self'");
   expect(health.headers()['x-content-type-options']).toBe('nosniff');
+});
+
+for (const [path, heading] of [
+  ['/plan', 'My plan'],
+  ['/how-it-works', 'How the team works'],
+  ['/guide', 'Budget and checklist guide'],
+  ['/faq', 'Questions, answered'],
+] as const) {
+  test(`${path} opens from its own address, is accessible and fits the screen`, async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await noOverflow(page)).toBe(true);
+    expect(await csp()).toEqual([]);
+  });
+}
+
+test('the sidebar moves between pages without a reload and the unknown address is a 404', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('navigation', { name: 'Pages' })
+    .getByRole('link', { name: 'Questions' })
+    .click();
+  await expect(page).toHaveURL(/\/faq$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  expect((await request.get('/nowhere')).status()).toBe(404);
 });

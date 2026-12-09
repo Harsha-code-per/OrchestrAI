@@ -1,60 +1,57 @@
-// The whole screen: skip link, header, the promise, then the brief on one side and the team's work on the other.
-import { Landing } from './components/landing/Landing';
-import { RequestForm } from './components/RequestForm';
-import { Stage } from './components/Stage';
-import { usePlanRun } from './hooks/usePlanRun';
+// The app shell: a sidebar, and the page for the current address. Run state lives here so the planner and "My plan" share it.
+import { useEffect, useRef } from 'react';
+import type { PagePath } from '../shared/routes';
+import { Page } from './components/shell/Page';
+import { Sidebar } from './components/shell/Sidebar';
+import { NOT_FOUND, PAGES } from './config/pages';
+import { usePlanRun, type RunState } from './hooks/usePlanRun';
+import { useRoute } from './hooks/useRoute';
+import { FaqPage } from './pages/FaqPage';
+import { GuidePage } from './pages/GuidePage';
+import { HowItWorksPage } from './pages/HowItWorksPage';
+import { MyPlanPage } from './pages/MyPlanPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { PlannerPage } from './pages/PlannerPage';
+
+const hasPlan = (state: RunState): boolean =>
+  state.status === 'done' || (state.status === 'idle' && state.plan !== null);
 
 export function App(): React.JSX.Element {
   const { state, start } = usePlanRun();
+  const { page, navigate } = useRoute();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const arrived = useRef(false);
+  const info = page ? PAGES[page] : NOT_FOUND;
+
+  // Moving to another page names it in the tab and moves focus to its heading; the first load keeps the browser's own focus.
+  useEffect(() => {
+    document.title = `${info.title} · OrchestrAI`;
+    if (arrived.current) {
+      window.scrollTo(0, 0);
+      heading.current?.focus();
+    }
+    arrived.current = true;
+  }, [info]);
+
+  const views: Record<PagePath, React.JSX.Element> = {
+    '/': <PlannerPage state={state} onSubmit={start} />,
+    '/plan': <MyPlanPage state={state} onNavigate={navigate} />,
+    '/how-it-works': <HowItWorksPage />,
+    '/guide': <GuidePage />,
+    '/faq': <FaqPage />,
+  };
+
   return (
-    <>
+    <div className="shell">
       <a className="skip" href="#main">
-        Skip to the planner
+        Skip to the page
       </a>
-      <header className="top no-print">
-        <p className="brand">OrchestrAI</p>
-        <nav className="top__nav" aria-label="Page sections">
-          <a href="#planner">Planner</a>
-          <a href="#workflow">How it works</a>
-          <a href="#faq">Questions</a>
-        </nav>
-      </header>
-      <main id="main" className="page">
-        <section className="hero no-print" aria-labelledby="hero-title">
-          <h1 id="hero-title" className="hero__title">
-            Three agents. One plan that has been argued with.
-          </h1>
-          <p className="hero__lead">
-            Tell us the event. A Mastermind plans it, a Workhorse builds it, and a Devil&apos;s
-            Advocate sends the work back until the schedule, the budget split and the checklist hold
-            up.
-          </p>
-          <ul className="hero__points">
-            <li>Free, no sign-up</li>
-            <li>Schedule, budget split and checklist</li>
-            <li>Every mistake it caught is listed</li>
-          </ul>
-        </section>
-        <div className="workspace" id="planner">
-          <div className="workspace__brief no-print">
-            <RequestForm busy={state.status === 'running'} onSubmit={start} />
-          </div>
-          <div className="workspace__stage">
-            <Stage state={state} />
-          </div>
-        </div>
-        <Landing />
+      <Sidebar page={page} onNavigate={navigate} hasPlan={hasPlan(state)} />
+      <main id="main" className="main">
+        <Page info={info} headingRef={heading}>
+          {page ? views[page] : <NotFoundPage onNavigate={navigate} />}
+        </Page>
       </main>
-      <footer className="foot no-print">
-        <p>
-          Your brief is used to make one plan and is never stored on our server. Saved plans stay in
-          this browser.
-        </p>
-        <p>
-          An open-source entry for the PromptWars Agent Trio challenge.{' '}
-          <a href="https://github.com/Harsha-code-per/OrchestrAI">Source code on GitHub</a>
-        </p>
-      </footer>
-    </>
+    </div>
   );
 }

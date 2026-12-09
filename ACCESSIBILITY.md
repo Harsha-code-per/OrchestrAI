@@ -2,7 +2,8 @@
 
 Targets WCAG 2.2 AA. axe-core runs in the end-to-end tests on the idle screen and on a finished plan, on desktop and on a Pixel 7 profile, and must report zero violations.
 
-- **Structure**: one `h1`, ordered headings, landmarks, a "Skip to the planner" link first in the tab order.
+- **Structure**: one `h1` per page, ordered headings, landmarks, a "Skip to the page" link first in the tab order, and a sidebar `nav` that marks the current page with `aria-current`.
+- **Moving between pages**: the tab title names the page and focus moves to the new page's heading, so a screen-reader user is told where they landed; the first load leaves the browser's own focus alone.
 - **Forms**: every field has a visible label and hint; errors are listed in a summary that takes focus, links to each field, and each field is marked `aria-invalid` and described by its error. Event type is a radio group.
 - **Focus**: visible focus ring everywhere (no `outline: none`); when a plan arrives focus moves to its heading; a plan restored on page load does not steal focus.
 - **Live updates**: the agents' progress and the "copied" and "downloaded" confirmations are announced through status regions.

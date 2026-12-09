@@ -40,3 +40,8 @@ Model opinions that are not rule findings are never "repaired": they stay open a
 
 **Chose**: the last `X-Forwarded-For` entry, which the platform proxy appended.
 **Over**: the first entry, which a caller can forge to get unlimited buckets.
+
+## 9. A small router over a router library
+
+**Chose**: about forty lines on the History API (`useRoute`, `PageLink`), with the page list in `src/shared/routes.ts` so the server answers exactly those paths with the app shell and returns a real 404 for anything else.
+**Over**: adding a routing dependency for five static pages. The behaviour that matters is tested directly: the address follows the page, back works, a modified click opens a new tab, focus and the tab title move on navigation.
