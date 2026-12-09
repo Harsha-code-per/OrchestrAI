@@ -14,7 +14,7 @@ export function MyPlanPage({ state, onNavigate }: Props): React.JSX.Element {
     return (
       <p className="notice" role="status">
         The team is still working on your plan.{' '}
-        <PageLink to="/" onNavigate={onNavigate}>
+        <PageLink to="/planner" onNavigate={onNavigate}>
           Watch it on the planner
         </PageLink>
       </p>
@@ -25,7 +25,7 @@ export function MyPlanPage({ state, onNavigate }: Props): React.JSX.Element {
   return (
     <p className="notice">
       No plan yet.{' '}
-      <PageLink to="/" onNavigate={onNavigate}>
+      <PageLink to="/planner" onNavigate={onNavigate}>
         Brief the team
       </PageLink>{' '}
       and your plan will be kept here, in this browser.

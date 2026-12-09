@@ -1,6 +1,7 @@
-// The pages of the app. The browser shows one per path, and the server answers each of them with the same HTML shell,
+// The pages of the site: the public landing page at '/', and the app pages (planner, my plan, help) behind its sidebar.
+//  The browser shows one per path, and the server answers each of them with the same HTML shell,
 // so a reload or a shared link on any page works. Anything else is a real 404.
-export const PAGE_PATHS = ['/', '/plan', '/how-it-works', '/guide', '/faq'] as const;
+export const PAGE_PATHS = ['/', '/planner', '/plan', '/how-it-works', '/guide', '/faq'] as const;
 export type PagePath = (typeof PAGE_PATHS)[number];
 
 /** The page path for a URL path, ignoring one trailing slash; null when it is not a page. */

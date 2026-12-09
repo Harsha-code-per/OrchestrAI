@@ -1,6 +1,6 @@
 // The app's sidebar: where you are, where you can go, and a reminder of what is kept. On a phone it becomes the top bar.
-import { PAGE_PATHS, type PagePath } from '../../../shared/routes';
-import { PAGES } from '../../config/pages';
+import type { PagePath } from '../../../shared/routes';
+import { APP_NAV, PAGES } from '../../config/pages';
 import { PageLink } from './PageLink';
 
 interface Props {
@@ -19,7 +19,7 @@ export function Sidebar({ page, onNavigate, hasPlan }: Props): React.JSX.Element
       <p className="side__tag">An event planner run by three agents</p>
       <nav aria-label="Pages">
         <ul className="side__nav">
-          {PAGE_PATHS.map((path) => (
+          {APP_NAV.map((path) => (
             <li key={path}>
               <PageLink to={path} onNavigate={onNavigate} current={page === path}>
                 {PAGES[path].label}

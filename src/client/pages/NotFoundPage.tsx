@@ -10,7 +10,7 @@ export function NotFoundPage({
   return (
     <p className="notice">
       Try the{' '}
-      <PageLink to="/" onNavigate={onNavigate}>
+      <PageLink to="/planner" onNavigate={onNavigate}>
         planner
       </PageLink>
       , or pick a page from the sidebar.

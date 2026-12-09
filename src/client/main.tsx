@@ -11,6 +11,7 @@ import './styles/form.css';
 import './styles/stage.css';
 import './styles/plan.css';
 import './styles/info.css';
+import './styles/landing.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

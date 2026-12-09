@@ -9,6 +9,11 @@ export interface PageInfo {
 
 export const PAGES: Readonly<Record<PagePath, PageInfo>> = {
   '/': {
+    label: 'Home',
+    title: 'OrchestrAI: an event planner run by three agents',
+    lead: 'Three AI agents plan your event and argue over the plan until it holds up.',
+  },
+  '/planner': {
     label: 'Planner',
     title: 'Plan an event',
     lead: 'Tell the team about your event. A Mastermind plans it, a Workhorse builds it, and a Devil’s Advocate sends the work back until it holds up.',
@@ -34,6 +39,15 @@ export const PAGES: Readonly<Record<PagePath, PageInfo>> = {
     lead: 'What organisers ask before they trust a plan.',
   },
 };
+
+/** The app pages, in sidebar order. The landing page at '/' is public and has its own header. */
+export const APP_NAV: readonly PagePath[] = [
+  '/planner',
+  '/plan',
+  '/how-it-works',
+  '/guide',
+  '/faq',
+];
 
 export const NOT_FOUND: PageInfo = {
   label: 'Not found',

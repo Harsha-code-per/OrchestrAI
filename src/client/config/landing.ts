@@ -144,3 +144,26 @@ export const FAQ = [
       'No. It gives you a plan to review and use: copy it, download it as a calendar file, or print it.',
   },
 ] as const;
+
+export interface DemoTurn {
+  readonly agent: AgentName;
+  readonly text: string;
+}
+
+/** An illustration of a run, written for the landing page. It is not output from a real run. */
+export const DEMO_RUN: readonly DemoTurn[] = [
+  {
+    agent: 'mastermind',
+    text: 'A 4-hour birthday for 25 guests on a ₹25,000 budget. Three steps: schedule, budget split, checklist.',
+  },
+  { agent: 'workhorse', text: 'First draft done: 7 schedule slots, 11 tasks and a budget split.' },
+  {
+    agent: 'devils_advocate',
+    text: 'Sending work back: the split adds up to ₹25,500, not ₹25,000, and there is no break in 4 hours.',
+  },
+  { agent: 'workhorse', text: 'Reworked the budget and added a dinner break.' },
+  {
+    agent: 'devils_advocate',
+    text: 'Nothing blocking is left. Two notes for you to read, then it is ready.',
+  },
+];

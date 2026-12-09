@@ -3,7 +3,7 @@ import { DELIVERABLES_COPY } from '../../config/landing';
 
 export function Deliverables(): React.JSX.Element {
   return (
-    <section className="land" aria-labelledby="deliver-title">
+    <section className="land" id="deliver" aria-labelledby="deliver-title">
       <h2 id="deliver-title" className="land__title">
         Three things, ready to use
       </h2>

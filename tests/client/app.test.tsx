@@ -21,7 +21,7 @@ async function serve(): Promise<void> {
 
 beforeEach(() => {
   localStorage.clear();
-  window.history.replaceState(null, '', '/');
+  window.history.replaceState(null, '', '/planner');
 });
 
 afterEach(() => {

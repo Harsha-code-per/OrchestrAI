@@ -3,12 +3,11 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../../src/client/App';
-import { FAQ, WORKFLOW } from '../../src/client/config/landing';
-import { PAGES } from '../../src/client/config/pages';
+import { DEMO_RUN, FAQ, WORKFLOW } from '../../src/client/config/landing';
+import { APP_NAV, PAGES } from '../../src/client/config/pages';
 import { savePlan } from '../../src/client/lib/storage';
 import { EVENT_PROFILES, EVENT_TYPES } from '../../src/shared/catalog/event-profiles';
 import { MAX_REVISION_ROUNDS } from '../../src/shared/limits';
-import { PAGE_PATHS } from '../../src/shared/routes';
 import { samplePlan } from '../support/fixtures';
 
 const openApp = (path: string): ReturnType<typeof render> => {
@@ -21,12 +20,46 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+describe('the public landing page', () => {
+  it('opens at the root with its own header and no sidebar, and says what the product is', () => {
+    openApp('/');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Three agents');
+    expect(screen.queryByRole('navigation', { name: 'Pages' })).not.toBeInTheDocument();
+    expect(document.title).toBe(PAGES['/'].title);
+    const demo = screen.getByRole('list', { name: 'An illustration of a run' });
+    expect(within(demo).getAllByRole('listitem')).toHaveLength(DEMO_RUN.length);
+    expect(screen.getByRole('region', { name: /from your brief to a plan/ })).toBeInTheDocument();
+  });
+
+  it('leads into the planner from every call to action, without a reload', async () => {
+    const user = userEvent.setup();
+    openApp('/');
+    const calls = screen.getAllByRole('link', { name: /Start planning|Open the planner/ });
+    expect(calls.length).toBeGreaterThanOrEqual(3);
+    for (const call of calls) expect(call).toHaveAttribute('href', '/planner');
+    await user.click(calls[0]!);
+    expect(window.location.pathname).toBe('/planner');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Plan an event');
+    await user.click(screen.getByRole('link', { name: 'OrchestrAI' }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Three agents');
+  });
+
+  it('links its own sections from the header', () => {
+    openApp('/');
+    const nav = within(screen.getByRole('navigation', { name: 'This page' }));
+    for (const link of nav.getAllByRole('link')) {
+      const id = link.getAttribute('href')?.slice(1) ?? '';
+      expect(document.getElementById(id)).not.toBeNull();
+    }
+  });
+});
+
 describe('the sidebar and routing', () => {
   it('lists every page, marks the current one, and keeps the address in step with the page', async () => {
     const user = userEvent.setup();
-    openApp('/');
+    openApp('/planner');
     const links = within(sidebar()).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([...PAGE_PATHS]);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([...APP_NAV]);
     expect(within(sidebar()).getByRole('link', { name: 'Planner' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -43,11 +76,11 @@ describe('the sidebar and routing', () => {
 
   it('follows the browser back button', async () => {
     const user = userEvent.setup();
-    openApp('/');
+    openApp('/planner');
     await user.click(within(sidebar()).getByRole('link', { name: 'Questions' }));
     window.history.back();
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(PAGES['/'].title);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(PAGES['/planner'].title);
     });
   });
 
@@ -65,7 +98,7 @@ describe('the sidebar and routing', () => {
   it('says plainly when the address is not a page', () => {
     openApp('/nowhere');
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'planner' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'planner' })).toHaveAttribute('href', '/planner');
   });
 });
 

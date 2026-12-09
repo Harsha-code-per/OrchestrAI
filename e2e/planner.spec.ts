@@ -22,9 +22,9 @@ async function planBirthday(page: Page): Promise<void> {
   await expect(page.getByText('Checked and ready to use')).toBeVisible({ timeout: 20_000 });
 }
 
-test('the idle screen is accessible and fits the screen', async ({ page }) => {
+test('the planner is accessible and fits the screen', async ({ page }) => {
   const csp = await watchCsp(page);
-  await page.goto('/');
+  await page.goto('/planner');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Plan an event');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await noOverflow(page)).toBe(true);
@@ -35,7 +35,7 @@ test('an example becomes a checked plan, and the result is accessible and fits t
   page,
 }) => {
   const csp = await watchCsp(page);
-  await page.goto('/');
+  await page.goto('/planner');
   await planBirthday(page);
   await expect(
     page.getByRole('heading', { level: 3, name: 'Budget split', exact: true }),
@@ -49,7 +49,7 @@ test('an example becomes a checked plan, and the result is accessible and fits t
 });
 
 test('the plan survives a reload, with ticked tasks kept', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/planner');
   await planBirthday(page);
   await page.getByRole('checkbox').first().check();
   await page.reload();
@@ -59,7 +59,7 @@ test('the plan survives a reload, with ticked tasks kept', async ({ page }) => {
 });
 
 test('exports a calendar file', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/planner');
   await planBirthday(page);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download calendar (.ics)' }).click();
@@ -67,14 +67,14 @@ test('exports a calendar file', async ({ page }) => {
 });
 
 test('an empty form is refused in words, not sent @desktop', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/planner');
   await page.getByRole('button', { name: 'Assemble the team' }).click();
   await expect(page.getByRole('alert')).toBeFocused();
   await expect(page.getByRole('alert').getByRole('link')).toHaveCount(4);
 });
 
 test('the whole flow works from the keyboard @desktop', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/planner');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to the page' })).toBeFocused();
   await page.getByRole('radio', { name: 'Workshop' }).focus();
@@ -133,7 +133,7 @@ test('the sidebar moves between pages without a reload and the unknown address i
   page,
   request,
 }) => {
-  await page.goto('/');
+  await page.goto('/planner');
   await page
     .getByRole('navigation', { name: 'Pages' })
     .getByRole('link', { name: 'Questions' })
@@ -141,4 +141,18 @@ test('the sidebar moves between pages without a reload and the unknown address i
   await expect(page).toHaveURL(/\/faq$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   expect((await request.get('/nowhere')).status()).toBe(404);
+});
+
+test('the landing page opens first, is accessible and fits the screen, and leads into the planner', async ({
+  page,
+}) => {
+  const csp = await watchCsp(page);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Three agents');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await noOverflow(page)).toBe(true);
+  expect(await csp()).toEqual([]);
+  await page.getByRole('main').getByRole('link', { name: 'Start planning' }).first().click();
+  await expect(page).toHaveURL(/\/planner$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Plan an event');
 });
