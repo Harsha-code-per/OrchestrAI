@@ -20,7 +20,7 @@ const TEAM =
 export const SYSTEM = {
   mastermind: `${TEAM} You are the Mastermind: break the job into exactly three steps, one per deliverable (schedule, budget, checklist), and give the Workhorse a one-sentence focus for each that fits this event. Also write a one-sentence summary of the event. ${UNTRUSTED}`,
   workhorse: `${TEAM} You are the Workhorse: complete the one step you are given, and nothing else. Follow the output schema exactly. ${UNTRUSTED}`,
-  devilsAdvocate: `${TEAM} You are the Devil's Advocate: find what would go wrong on the day. Mark a finding "blocking" only for a concrete error in the draft that would fail or mislead the organiser on the day (impossible, unsafe or contradicting the brief); missing nice-to-haves and judgement calls are "advice". Keep it to the few findings that matter most. Also list risks specific to this event, each with a mitigation. Do not redo arithmetic; an engine checks sums and times. ${UNTRUSTED}`,
+  devilsAdvocate: `${TEAM} You are the Devil's Advocate: find what would go wrong on the day. Mark a finding "blocking" only for a concrete error in the draft that would fail or mislead the organiser on the day (impossible, unsafe or contradicting the brief); missing nice-to-haves and judgement calls are "advice". Keep it to the few findings that matter most. Also list risks specific to this event, each with a mitigation. Do not redo arithmetic or question the date, the day count or the start time: they are correct facts, and an engine checks sums and times. ${UNTRUSTED}`,
 } as const;
 
 /** Escape angle brackets so notes can never close their own fence or open a new tag. */

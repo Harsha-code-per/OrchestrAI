@@ -1,18 +1,13 @@
 // The Agent Trio's run: Mastermind plans, Workhorse drafts, Devil's Advocate checks and sends work back for up to
 // MAX_REVISION_ROUNDS rounds; what survives the rounds is repaired by the engine, so the delivered plan always passes the rules.
-import {
-  DELIVERABLES,
-  type AgentName,
-  type Deliverable,
-  type MastermindOutput,
-} from '../../../shared/schemas/agents';
+import { DELIVERABLES, type AgentName, type Deliverable } from '../../../shared/schemas/agents';
 import { daysBetween } from '../../../shared/dates';
 import { MAX_REVISION_ROUNDS } from '../../../shared/limits';
-import { PlanSchema, type Finding, type Plan, type Risk } from '../../../shared/schemas/plan';
+import type { Finding, Plan } from '../../../shared/schemas/plan';
 import type { AgentEvent } from '../../../shared/schemas/agents';
 import type { EventRequest } from '../../../shared/schemas/request';
 import { checkDraft, repairDraft, type Draft } from '../plan/checks';
-import { buildLedger, findingKey } from './ledger';
+import { assemble, isBlocking, type Inspection, type Outcome } from './delivery';
 import type { AgentTeam, JobContext } from './types';
 
 export type Emit = (event: AgentEvent) => void;
@@ -33,19 +28,12 @@ interface Pass {
   readonly round: number;
 }
 
-interface Inspection {
-  readonly findings: Finding[];
-  readonly risks: Risk[];
-}
-
 interface Turn {
   readonly agent: AgentName;
   readonly round: number;
   readonly headline: string;
   readonly findings?: readonly Finding[];
 }
-
-const isBlocking = (finding: Finding): boolean => finding.severity === 'blocking';
 
 function say(run: Run, turn: Turn): void {
   run.emit({ type: 'turn', ...turn, findings: [...(turn.findings ?? [])] });
@@ -130,11 +118,16 @@ function focusOf(
   return focus;
 }
 
-interface Outcome {
-  readonly draft: Draft;
-  readonly history: Inspection[];
-  /** Rule findings the engine had to repair because the rounds ran out. */
-  readonly repaired: Finding[];
+function unresolvedHeadline(rules: number, opinions: number): string {
+  const repaired =
+    rules > 0
+      ? `${String(rules)} rule problem(s) survived the rounds; the engine repaired them.`
+      : '';
+  const open =
+    opinions > 0
+      ? `${String(opinions)} concern(s) from the review stay open as notes to read first.`
+      : '';
+  return [repaired, open].filter(Boolean).join(' ');
 }
 
 /** Draft, inspect, send back: until nothing blocking is left or the rounds are used up. */
@@ -157,54 +150,12 @@ async function deliberate(run: Run, job: JobContext, first: Draft): Promise<Outc
       say(run, {
         agent: 'devils_advocate',
         round,
-        headline: `${String(rules.length)} rule problem(s) survived ${String(round)} rounds; the engine repaired them.`,
+        headline: unresolvedHeadline(rules.length, blocking.length - rules.length),
       });
       return { draft: repairDraft(draft, rules, job), history, repaired: rules };
     }
     draft = await revise(run, { job, draft, round }, blocking);
   }
-}
-
-interface Delivery {
-  readonly request: EventRequest;
-  readonly brief: MastermindOutput;
-  readonly run: Run;
-}
-
-/** The ledger: every finding of every round and what became of it by the time the plan was delivered. */
-function ledgerOf({ request, run }: Delivery, outcome: Outcome): Finding[] {
-  const { draft, history, repaired } = outcome;
-  const last = history.at(-1);
-  const finalRules = checkDraft(draft, {
-    request,
-    daysUntil: daysBetween(run.today, request.date),
-    round: history.length,
-  });
-  const stillTrue = [
-    ...finalRules,
-    ...(last?.findings ?? []).filter((finding) => finding.source === 'ai'),
-  ];
-  return buildLedger(
-    history.map((entry) => entry.findings),
-    new Set(stillTrue.map(findingKey)),
-    new Set(repaired.map(findingKey)),
-  );
-}
-
-/** Turn the run's outcome into the delivered plan. */
-function assemble(delivery: Delivery, outcome: Outcome): Plan {
-  const ledger = ledgerOf(delivery, outcome);
-  const open = ledger.some((finding) => finding.status === 'open' && isBlocking(finding));
-  return PlanSchema.parse({
-    request: delivery.request,
-    summary: delivery.brief.summary,
-    ...outcome.draft,
-    risks: outcome.history.at(-1)?.risks ?? [],
-    ledger,
-    rounds: outcome.history.length - 1,
-    verdict: open ? 'ready_with_notes' : 'ready',
-    author: delivery.run.authorship(),
-  });
 }
 
 export async function orchestrate(request: EventRequest, run: Run): Promise<Plan> {
@@ -221,7 +172,10 @@ export async function orchestrate(request: EventRequest, run: Run): Promise<Plan
     round: 0,
     headline: `First draft: ${String(first.schedule.length)} schedule slots, ${String(first.checklist.length)} tasks and a budget split.`,
   });
-  const plan = assemble({ request, brief, run }, await deliberate(run, job, first));
+  const plan = assemble(
+    { request, brief, today: run.today, authorship: run.authorship },
+    await deliberate(run, job, first),
+  );
   run.emit({ type: 'plan', plan });
   return plan;
 }

@@ -67,8 +67,13 @@ describe('orchestrate', () => {
   });
 
   it('repairs with the engine when the Workhorse never fixes it, so the plan still passes the rules', async () => {
-    const { run } = harness(forgetfulTeam(false));
+    const { run, events } = harness(forgetfulTeam(false));
     const plan = await orchestrate(REQUEST, run);
+    expect(
+      events.some(
+        (event) => event.type === 'turn' && event.headline.includes('1 rule problem(s) survived'),
+      ),
+    ).toBe(true);
     expect(plan.rounds).toBe(MAX_REVISION_ROUNDS);
     expect(plan.ledger.find((finding) => finding.code === 'budget_sum')?.status).toBe('repaired');
     expect(plan.budget.reduce((total, line) => total + line.amount, 0)).toBe(REQUEST.budget);
@@ -83,8 +88,15 @@ describe('orchestrate', () => {
           risks: [],
         }),
     };
-    const { run } = harness(team);
+    const { run, events } = harness(team);
     const plan = await orchestrate(REQUEST, run);
+    expect(
+      events.some(
+        (event) =>
+          event.type === 'turn' &&
+          event.headline.includes('1 concern(s) from the review stay open'),
+      ),
+    ).toBe(true);
     expect(plan.verdict).toBe('ready_with_notes');
     expect(plan.ledger).toMatchObject([{ source: 'ai', severity: 'blocking', status: 'open' }]);
     expect(plan.schedule[0]?.start).toBe('17:00');
