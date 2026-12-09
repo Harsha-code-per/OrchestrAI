@@ -1,13 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const cspViolations = (page: Page): string[] => {
-  const seen: string[] = [];
-  page.on('console', (message) => {
-    if (/content security policy/i.test(message.text())) seen.push(message.text());
+/** Real CSP violation events (a caught `eval` probe shows up here, not in the console). */
+async function watchCsp(page: Page): Promise<() => Promise<string[]>> {
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { __csp: string[] }).__csp = seen;
+    document.addEventListener('securitypolicyviolation', (event) => {
+      seen.push(`${event.violatedDirective} ${event.blockedURI}`);
+    });
   });
-  return seen;
-};
+  return () => page.evaluate(() => (window as unknown as { __csp: string[] }).__csp);
+}
 
 const noOverflow = (page: Page): Promise<boolean> =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -19,25 +23,25 @@ async function planBirthday(page: Page): Promise<void> {
 }
 
 test('the idle screen is accessible and fits the screen', async ({ page }) => {
-  const csp = cspViolations(page);
+  const csp = await watchCsp(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Three agents');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await noOverflow(page)).toBe(true);
-  expect(csp).toEqual([]);
+  expect(await csp()).toEqual([]);
 });
 
 test('an example becomes a checked plan, and the result is accessible and fits the screen', async ({
   page,
 }) => {
-  const csp = cspViolations(page);
+  const csp = await watchCsp(page);
   await page.goto('/');
   await planBirthday(page);
   await expect(page.getByRole('heading', { level: 3, name: 'Budget split' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 3, name: 'Checklist' })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await noOverflow(page)).toBe(true);
-  expect(csp).toEqual([]);
+  expect(await csp()).toEqual([]);
 });
 
 test('the plan survives a reload, with ticked tasks kept', async ({ page }) => {
