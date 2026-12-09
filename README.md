@@ -41,6 +41,7 @@ form ─► zod validation ─► orchestrator ─► Mastermind ─► Workhors
 ```
 
 - **API**: Hono on Node, one route `POST /api/plan` that streams each agent turn as server-sent events, and `GET /api/health`. The same service serves the built client.
+- **Landing sections**: under the planner, the page explains the product: the workflow from brief to plan, what you get, why three agents beat one (with a clearly labelled sample of the caught-and-fixed list), and a short FAQ.
 - **Live war room**: the screen shows each agent speaking as it happens, then the plan with a verdict ("Checked and ready to use" or "Ready, with notes to read first"), the Caught-and-fixed ledger, risks, and exports.
 - **Exports**: copy as text, download a calendar file (`.ics`, with each schedule slot and each checklist due date), print. Ticked checklist items and the last plan are remembered in the browser only; nothing is stored on the server.
 - **Cache**: a repeated request is answered from memory (key: hash of the request plus today's date), so it costs no model calls.

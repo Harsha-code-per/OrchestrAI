@@ -12,6 +12,15 @@ const SHAPES: Record<AgentName, React.JSX.Element> = {
   devils_advocate: <polygon points="20,4 36,35 4,35" />,
 };
 
+/** The agent's own shape, drawn the same everywhere it appears. */
+export function AgentMark({ name }: { readonly name: AgentName }): React.JSX.Element {
+  return (
+    <svg className="seat__shape" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      {SHAPES[name]}
+    </svg>
+  );
+}
+
 export function AgentSeats({ speaking }: Props): React.JSX.Element {
   return (
     <ul className="seats" aria-label="The three agents">
@@ -21,9 +30,7 @@ export function AgentSeats({ speaking }: Props): React.JSX.Element {
           className={`seat seat--${agent.name}`}
           data-speaking={speaking === agent.name}
         >
-          <svg className="seat__shape" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-            {SHAPES[agent.name]}
-          </svg>
+          <AgentMark name={agent.name} />
           <span className="seat__name">{agent.title}</span>
           <span className="seat__role">{agent.role}</span>
           {speaking === agent.name && <span className="seat__status">Speaking</span>}

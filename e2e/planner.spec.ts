@@ -37,8 +37,12 @@ test('an example becomes a checked plan, and the result is accessible and fits t
   const csp = await watchCsp(page);
   await page.goto('/');
   await planBirthday(page);
-  await expect(page.getByRole('heading', { level: 3, name: 'Budget split' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 3, name: 'Checklist' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 3, name: 'Budget split', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 3, name: 'Checklist', exact: true }),
+  ).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await noOverflow(page)).toBe(true);
   expect(await csp()).toEqual([]);
