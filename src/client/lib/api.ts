@@ -2,6 +2,7 @@
 import { AgentEventSchema, type AgentEvent } from '../../shared/schemas/agents';
 import type { EventRequest } from '../../shared/schemas/request';
 import { takeEvents } from './sse';
+import { PLAN_REQUEST_TIMEOUT_MS } from '../config/network';
 
 export class PlanRequestError extends Error {}
 
@@ -23,7 +24,7 @@ export async function streamPlan(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
-    signal,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(PLAN_REQUEST_TIMEOUT_MS)]),
   });
   if (!response.ok || !response.body) throw new PlanRequestError(await failureMessage(response));
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

@@ -10,6 +10,7 @@ import { AppError } from '../../lib/errors';
 import { logger } from '../../lib/logger';
 import { rateLimit } from '../../middleware/rate-limit';
 import type { PlanService } from './service';
+import { HTTP } from '../../config/http';
 
 const FAILURE: AgentEvent = {
   type: 'error',
@@ -18,13 +19,13 @@ const FAILURE: AgentEvent = {
 
 async function parseRequest(c: Context): Promise<EventRequest> {
   const body: unknown = await c.req.json().catch(() => {
-    throw new AppError(400, 'bad_json', 'The request body must be JSON.');
+    throw new AppError(HTTP.badRequest, 'bad_json', 'The request body must be JSON.');
   });
   const parsed = EventRequestSchema.safeParse(body);
   if (parsed.success) return parsed.data;
   const issue = parsed.error.issues[0];
   throw new AppError(
-    400,
+    HTTP.badRequest,
     'invalid_request',
     `${issue?.path.join('.') ?? 'request'}: ${issue?.message ?? 'invalid'}`,
   );
@@ -50,7 +51,7 @@ function streamRun(c: Context, service: PlanService, request: EventRequest): Res
 }
 
 const tooLarge = (c: Context): Response =>
-  c.json({ error: { code: 'too_large', message: 'That request is too large.' } }, 413);
+  c.json({ error: { code: 'too_large', message: 'That request is too large.' } }, HTTP.tooLarge);
 
 export function planningRoutes(service: PlanService): Hono {
   const routes = new Hono();

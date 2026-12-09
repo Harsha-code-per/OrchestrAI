@@ -8,6 +8,7 @@ import type { PlanService } from './features/planning/service';
 import { AppError } from './lib/errors';
 import { logger } from './lib/logger';
 import { sameOrigin, securityHeaders } from './middleware/security';
+import { HTTP } from './config/http';
 
 const errorBody = (
   code: string,
@@ -29,12 +30,12 @@ export function createApp(service: PlanService, clientRoot?: string): Hono {
     app.use('*', serveStatic({ root: clientRoot }));
   }
 
-  app.notFound((c) => c.json(errorBody('not_found', 'Not found.'), 404));
+  app.notFound((c) => c.json(errorBody('not_found', 'Not found.'), HTTP.notFound));
   app.onError((error, c) => {
     if (error instanceof AppError)
       return c.json(errorBody(error.code, error.message), error.status);
     logger.error('unhandled error', { reason: error.message });
-    return c.json(errorBody('internal', 'Something went wrong.'), 500);
+    return c.json(errorBody('internal', 'Something went wrong.'), HTTP.internal);
   });
   return app;
 }

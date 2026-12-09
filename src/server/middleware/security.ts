@@ -2,6 +2,8 @@
 import type { MiddlewareHandler } from 'hono';
 import { SECURITY_HEADERS } from '../config/security-policy';
 import { AppError } from '../lib/errors';
+import { HTTP } from '../config/http';
+import { logger } from '../lib/logger';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -14,7 +16,8 @@ export const securityHeaders: MiddlewareHandler = async (c, next) => {
 function sameHost(origin: string, host: string | undefined): boolean {
   try {
     return new URL(origin).host === host;
-  } catch {
+  } catch (error) {
+    logger.debug('unparseable Origin header', { reason: String(error) });
     return false;
   }
 }
@@ -27,7 +30,7 @@ export const sameOrigin: MiddlewareHandler = async (c, next) => {
     origin !== undefined &&
     !sameHost(origin, c.req.header('host'))
   ) {
-    throw new AppError(403, 'cross_origin', 'Cross-site requests are not allowed.');
+    throw new AppError(HTTP.forbidden, 'cross_origin', 'Cross-site requests are not allowed.');
   }
   await next();
 };

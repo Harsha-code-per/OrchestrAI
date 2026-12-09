@@ -1,6 +1,7 @@
 // Everything the app remembers lives in this browser's localStorage: the last plan and which tasks are ticked.
 // Nothing is sent anywhere. Stored plans are validated again on load, so a stale or edited entry is ignored.
 import { PlanSchema, type Plan } from '../../shared/schemas/plan';
+import { logger } from './logger';
 
 const PLAN_KEY = 'orchestrai:plan';
 const CHECKED_KEY = 'orchestrai:checked';
@@ -9,7 +10,8 @@ function read(key: string): unknown {
   try {
     const raw = localStorage.getItem(key);
     return raw === null ? null : JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    logger.warn('could not read saved data', error);
     return null;
   }
 }
@@ -17,8 +19,9 @@ function read(key: string): unknown {
 function write(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {
+  } catch (error) {
     // Private mode or a full disk: the plan still works, it just is not remembered.
+    logger.warn('could not save data', error);
   }
 }
 

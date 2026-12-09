@@ -13,6 +13,7 @@ import { orchestrate, type Emit } from '../agents/orchestrator';
 import { rulesTeam } from '../agents/providers/rules';
 import { withFallback, type ResilientTeam } from '../agents/resilient';
 import type { AgentTeam } from '../agents/types';
+import { HTTP } from '../../config/http';
 
 export interface PlanService {
   /** True when a model is configured, so the screen can say which team is working. */
@@ -59,12 +60,12 @@ function checkDate(request: EventRequest, today: string): void {
   const days = daysBetween(today, request.date);
   if (days < 0)
     throw new AppError(
-      400,
+      HTTP.badRequest,
       'date_in_past',
       'That date has already passed. Pick today or a later day.',
     );
   if (days > MAX_DAYS_AHEAD)
-    throw new AppError(400, 'date_too_far', 'Pick a date within the next two years.');
+    throw new AppError(HTTP.badRequest, 'date_too_far', 'Pick a date within the next two years.');
 }
 
 interface Runner {

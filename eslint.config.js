@@ -50,7 +50,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/server/lib/logger.ts'],
+    files: ['src/server/lib/logger.ts', 'src/client/lib/logger.ts'],
     rules: { 'no-console': 'off' },
   },
   {

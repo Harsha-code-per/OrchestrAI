@@ -24,7 +24,7 @@ export function ChecklistSection({ items, eventDate }: Props): React.JSX.Element
       </p>
       <ul className="checklist">
         {ordered.map(({ item, index }) => (
-          <li key={index} className="checklist__item">
+          <li key={`${item.topic}:${item.title}`} className="checklist__item">
             <label>
               <input
                 type="checkbox"
