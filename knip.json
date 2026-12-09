@@ -1,5 +1,5 @@
 {
-  "entry": ["src/server/main.ts", "src/client/main.tsx", "tests/**/*.test.{ts,tsx}", "e2e/*.ts"],
+  "entry": ["src/client/main.tsx", "tests/**/*.test.{ts,tsx}", "e2e/*.spec.ts"],
   "project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}", "e2e/**/*.ts"],
-  "ignoreDependencies": ["@vitest/coverage-v8", "jsdom", "husky", "lint-staged"]
+  "ignoreDependencies": []
 }

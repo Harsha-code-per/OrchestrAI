@@ -2,7 +2,7 @@
 // the AI agents see them as the shape of a good plan. Offsets are minutes after the start time.
 import type { ChecklistTopic, EventType } from './event-profiles';
 
-export type ScheduleKind = 'setup' | 'program' | 'meal' | 'break' | 'wrapup';
+type ScheduleKind = 'setup' | 'program' | 'meal' | 'break' | 'wrapup';
 
 export interface ScheduleStep {
   readonly offset: number;

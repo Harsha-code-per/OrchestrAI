@@ -4,5 +4,5 @@
     "lib": ["ES2023"],
     "types": ["node"]
   },
-  "include": ["src/server", "src/shared", "tests/server", "*.config.ts"]
+  "include": ["src/server", "src/shared", "tests/server", "tests/support", "*.config.ts"]
 }

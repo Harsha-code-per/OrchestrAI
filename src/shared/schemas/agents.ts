@@ -11,7 +11,7 @@ import {
   ScheduleItemSchema,
 } from './plan';
 
-export const AGENT_NAMES = ['mastermind', 'workhorse', 'devils_advocate'] as const;
+const AGENT_NAMES = ['mastermind', 'workhorse', 'devils_advocate'] as const;
 export const DELIVERABLES = ['schedule', 'budget', 'checklist'] as const;
 export type Deliverable = (typeof DELIVERABLES)[number];
 

@@ -82,11 +82,6 @@ export function checkChecklist(items: readonly ChecklistItem[], ctx: CheckContex
   return findings;
 }
 
-function stepForTopic(topic: ChecklistTopic, request: EventRequest): ChecklistStep {
-  const found = catalogue(request).find((step) => step.topic === topic);
-  return found ?? { title: `Cover ${topic}`, topic, daysBefore: 7, owner: 'Organiser' };
-}
-
 /** Clamp overdue due dates and add one catalogue task for every required topic still missing. */
 export function repairChecklist(
   items: readonly ChecklistItem[],
@@ -98,8 +93,12 @@ export function repairChecklist(
     dueDaysBefore: Math.min(item.dueDaysBefore, daysUntil),
   }));
   const covered = new Set(clamped.map((item) => item.topic));
-  const added = requiredTopics(request)
-    .filter((topic) => !covered.has(topic))
-    .map((topic) => toItem(stepForTopic(topic, request), request, daysUntil));
+  // tests/server/plan/checklist.test.ts proves every required topic has a catalogue step for every event type.
+  const added = catalogue(request)
+    .filter((step) => requiredTopics(request).includes(step.topic) && !covered.has(step.topic))
+    .filter(
+      (step, index, steps) => steps.findIndex((other) => other.topic === step.topic) === index,
+    )
+    .map((step) => toItem(step, request, daysUntil));
   return [...clamped, ...added];
 }

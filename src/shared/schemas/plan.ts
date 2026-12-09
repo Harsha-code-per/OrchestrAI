@@ -45,7 +45,7 @@ export const FindingSchema = z.object({
   status: z.enum(['open', 'fixed', 'repaired']),
 });
 
-export const AUTHORS = ['ai', 'mixed', 'rules'] as const;
+const AUTHORS = ['ai', 'mixed', 'rules'] as const;
 
 export const PlanSchema = z.object({
   request: EventRequestSchema,

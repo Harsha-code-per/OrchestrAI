@@ -57,7 +57,8 @@ export function allocateBudget(request: EventRequest): BudgetLine[] {
   const amounts = emptyAmounts();
   for (const { category, value } of exact) amounts[category] = Math.floor(value);
   const byRemainder = [...exact].sort((a, b) => (b.value % 1) - (a.value % 1));
-  for (let i = 0; i < request.budget - total(amounts); i += 1) {
+  const leftover = request.budget - total(amounts);
+  for (let i = 0; i < leftover; i += 1) {
     const slot = byRemainder[i % byRemainder.length];
     if (slot) amounts[slot.category] += 1;
   }

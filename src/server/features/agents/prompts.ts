@@ -24,11 +24,11 @@ export const SYSTEM = {
 } as const;
 
 /** Escape angle brackets so notes can never close their own fence or open a new tag. */
-export function fence(text: string): string {
+function fence(text: string): string {
   return text.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-export function briefOf(job: JobContext): string {
+function briefOf(job: JobContext): string {
   const { request, daysUntil } = job;
   const profile = EVENT_PROFILES[request.eventType];
   const lines = [

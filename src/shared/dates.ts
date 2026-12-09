@@ -2,7 +2,7 @@
 import { MINUTES_PER_DAY } from './limits';
 
 /** The planner works in Indian time: "today" and "in 3 days" mean the organiser's calendar. */
-export const PLANNER_TIME_ZONE = 'Asia/Kolkata';
+const PLANNER_TIME_ZONE = 'Asia/Kolkata';
 
 const MS_PER_DAY = MINUTES_PER_DAY * 60_000;
 

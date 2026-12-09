@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { AI_TEMPERATURE } from '../../../config/limits';
 import { logger } from '../../../lib/logger';
 
-export interface Prompt {
+interface Prompt {
   readonly system: string;
   readonly user: string;
 }
