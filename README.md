@@ -1,5 +1,7 @@
 # OrchestrAI: the Agent Trio event planner
 
+**Live demo: https://orchestrai-588293912975.asia-south1.run.app** · Source: this repository.
+
 Enter an event type, date, budget and guest count. Three AI agents work as a team, in front of you, and hand back a **schedule, a budget split and a checklist** that has already been checked for mistakes.
 
 - **Mastermind** breaks the job into steps and assigns them.
