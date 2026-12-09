@@ -1,0 +1,29 @@
+/* Design tokens: a paper-and-ink base with one signal accent. Every colour pairs with an on-colour that passes 4.5:1. */
+:root {
+  --paper: #f6f1e7;
+  --paper-deep: #ece4d3;
+  --ink: #14110f;
+  --ink-soft: color-mix(in oklab, var(--ink) 72%, var(--paper));
+  --line: color-mix(in oklab, var(--ink) 22%, var(--paper));
+  --signal: #b82a14;
+  --on-signal: #fff;
+  --mastermind: #1f3a5f;
+  --workhorse: #2f6b3a;
+  --devil: #b82a14;
+  --card: #fffdf8;
+
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --size-display: clamp(2.5rem, 1.5rem + 4.5vw, 5.5rem);
+  --size-title: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+  --size-body: 1.125rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-feedback: 200ms;
+  --t-enter: 600ms;
+
+  --radius: 14px;
+  --gap: 1.25rem;
+}

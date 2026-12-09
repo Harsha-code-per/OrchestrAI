@@ -1,0 +1,46 @@
+# Every push and pull request: audit, format, lint, types, dead code, unit tests with coverage, build, e2e.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=low
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Dead code and unused exports
+        run: npm run dead-code
+      - name: Unit, component and HTTP tests with coverage thresholds
+        run: npm run test:coverage
+      - run: npm run build
+      - name: Install Chromium for e2e
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end (axe WCAG 2.2 AA, CSP, overflow, keyboard) on desktop and Pixel 7
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: test-results
+          retention-days: 7
